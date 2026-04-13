@@ -13,7 +13,6 @@ form {
     width: max-content;
     background-color: rgb(72, 72, 72);
     padding: 20px 40px;
-    border-radius: 20px;
 }
 
 input {
@@ -25,7 +24,6 @@ input {
 
     width: 350px;
     padding: 5px 15px;
-    border-radius: 100px;
     margin-bottom: 25px;
 
     text-align: center;
@@ -51,7 +49,6 @@ button {
     transition: all 0.1s ease-in-out;
 
     border: 0;
-    border-radius: 100px;
     cursor: pointer;
     font-size: 20px;
     color: black;

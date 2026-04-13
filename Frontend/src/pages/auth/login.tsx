@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { validateLogin } from "../../service/auth-validation";
+import useAuth from "../../hooks/use-auth";
 type LoginData = {
     email: string;
     password: string;
@@ -13,7 +15,12 @@ function Login() {
         error: "",
     });
     const onSubmit = () => {
-        /*majd kód*/
+        const validation=validateLogin(data);
+        setData(prev => ({...prev, error:validation.message}));
+        const gottenbacken=useAuth({mode:'login',email:data.email,passw:data.password})
+        console.log(gottenbacken.feedback.message);
+        console.log(gottenbacken.token.access);
+        console.log(gottenbacken.token.refresh);
     };
     return (
         <main>

@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { validateRegister } from "../../service/auth-validation";
+import useAuth from "../../hooks/use-auth";
 type RegisterData = {
     username: string;
     email: string;
@@ -17,7 +19,14 @@ function Register() {
         error: "",
     });
     const onSubmit = () => {
-        /*majd kód*/
+        const validation = validateRegister(data);
+        setData(prev => ({ ...prev, error: validation.message }));
+        const gottenbacken=useAuth({mode:'register',uname:data.username,email:data.email,passw:data.password});
+        console.log(gottenbacken.feedback.message);
+        console.log(gottenbacken.token.access);
+        console.log(gottenbacken.token.refresh);
+        
+        
     };
     return (
         <main>

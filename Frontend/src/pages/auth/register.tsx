@@ -1,37 +1,39 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { validateRegister } from "../../service/auth-validation";
-import useAuth from "../../hooks/use-auth";
-type RegisterData = {
-    username: string;
-    email: string;
-    password: string;
-    passwordAgain: string;
-    error: string;
-}
+import authUser from "../../service/auth-user";
+import type { RegisterData } from "../../types/types";
 
 function Register() {
     const [data, setData] = useState<RegisterData>({
+        mode: "register",
         username: "",
         email: "",
         password: "",
-        passwordAgain: "",
-        error: "",
     });
-    const onSubmit = () => {
-        const validation = validateRegister(data);
-        setData(prev => ({ ...prev, error: validation.message }));
-        const gottenbacken=useAuth({mode:'register',uname:data.username,email:data.email,passw:data.password});
-        console.log(gottenbacken.feedback.message);
-        console.log(gottenbacken.token.access);
-        console.log(gottenbacken.token.refresh);
-        
-        
+    const [error, setError] = useState("");
+    const [passAgain, setPassAgain] = useState("");
+    const onSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const validation = validateRegister({ username: data.username, email: data.email, password: data.password, passwordAgain: passAgain });
+        setError(validation.message);
+        if (!validation.success) return;
+        setData(prev => ({ ...prev, username: prev.username.trim(), email: prev.email.trim(), password: prev.password.trim() }))
+        try {
+            const response = await authUser({ mode: 'register', username: data.username, email: data.email, password: data.password });
+            console.log(response);
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.error
+                || err.response?.data?.message
+                || err.message
+                || "Ismeretlen hiba történt"
+            setError(errorMessage);
+        }
     };
     return (
         <main>
             <div className="title"><div style={{ fontWeight: "bold" }}>Register</div> to write Adventures</div>
-            <form action={onSubmit}>
+            <form onSubmit={onSubmit}>
                 <label htmlFor="username">User name</label>
                 <input
                     type="text" id="username"
@@ -53,10 +55,10 @@ function Register() {
                 <label htmlFor="passwordAgain">Password Again</label>
                 <input
                     type="password" id="passwordAgain"
-                    value={data.passwordAgain}
-                    onChange={(e) => setData(prev => ({ ...prev, passwordAgain: e.target.value }))}
+                    value={passAgain}
+                    onChange={(e) => setPassAgain(e.target.value)}
                 />
-                <div className="error">{data.error}</div>
+                <div className="error">{error}</div>
                 <button type="submit" id="submit">Register</button>
             </form>
             <div className="change-auth">

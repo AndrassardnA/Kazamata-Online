@@ -1,31 +1,38 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { validateLogin } from "../../service/auth-validation";
-import useAuth from "../../hooks/use-auth";
-type LoginData = {
-    email: string;
-    password: string;
-    error: string;
-}
+import authUser from "../../service/auth-user";
+import type { LoginData } from "../../types/types";
 
 function Login() {
     const [data, setData] = useState<LoginData>({
+        mode: "login",
         email: "",
         password: "",
-        error: "",
     });
-    const onSubmit = () => {
-        const validation=validateLogin(data);
-        setData(prev => ({...prev, error:validation.message}));
-        const gottenbacken=useAuth({mode:'login',email:data.email,passw:data.password})
-        console.log(gottenbacken.feedback.message);
-        console.log(gottenbacken.token.access);
-        console.log(gottenbacken.token.refresh);
+    const [error, setError] = useState("");
+    const onSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        //const validation = validateLogin(data);
+        //setError(validation.message);
+        //if (!validation.success) return;
+        const authProp:LoginData={mode:'login',email:data.email.trim(),password:data.password.trim()}
+        try {
+            const response = await authUser(authProp);
+            console.log(response);
+            setError("");
+        } catch (err: any) {
+            const errorMessage = err.response?.data?.error
+                || err.response?.data?.message
+                || err.message
+                || "Ismeretlen hiba történt"
+            setError(errorMessage);
+        }
     };
     return (
         <main>
             <div className="title"><div style={{ fontWeight: "bold" }}>Login</div> to write Adventures</div>
-            <form action={onSubmit}>
+            <form onSubmit={onSubmit}>
                 <label htmlFor="email">Email</label>
                 <input
                     type="email" id="email"
@@ -38,7 +45,7 @@ function Login() {
                     value={data.password}
                     onChange={(e) => setData(prev => ({ ...prev, password: e.target.value }))}
                 />
-                <div className="error">{data.error}</div>
+                <div className="error">{error}</div>
                 <button type="submit" id='submit'>Login</button>
             </form>
             <div className="change-auth">
